@@ -1,0 +1,85 @@
+DROP TABLE ClubExpenses;
+DROP TABLE ClubDuesPayment;
+DROP TABLE Club;
+DROP Table Student;
+
+-- Now Create the student table
+CREATE TABLE Student (StudID CHAR(4) PRIMARY KEY NOT NULL,
+Fname VARCHAR(20) NOT NULL, Lname VARCHAR(25) NOT NULL, 
+CampusAddress VARCHAR(30));
+
+-- Insert your Student record and then try an insert that would duplicate the Primary Key
+INSERT INTO Student (StudID, Fname, Lname, CampusAddress) 
+VALUES ('6268', 'Cade', 'Miller', '207 S Beaver St');
+INSERT INTO Student (StudID, Fname, Lname, CampusAddress) 
+VALUES ('6268', 'Dave', 'Smith', '1234 way');
+-- Next Create the Club table 
+-- with appropriate Check constraint and PresidentID as foreign key
+CREATE TABLE Club (
+    ClubID SMALLINT PRIMARY KEY NOT NULL,
+    ClubName VARCHAR(40) NOT NULL,
+    AnnualDues NUMBER(6,2) NOT NULL,
+    PresidentID CHAR(4) NOT NULL,
+    DateFounded DATE,
+    Type VARCHAR(20) NOT NULL,
+    AccountBalance NUMBER(7,2) NOT NULL,
+    FOREIGN KEY (PresidentID) REFERENCES Student(StudID),
+    CONSTRAINT chk_type CHECK (Type IN ('Honorary', 'Professional', 'Social')));
+
+-- Insert a valid club record and then try inserts that violate
+--    the primary key constraint, the check constraint, and the foreign key
+INSERT INTO Club (ClubID, Type, ClubName, AnnualDues, PresidentID, DateFounded, AccountBalance)  
+VALUES (1, 'Professional', 'Chess Club', 50.00, '6268', CURRENT_DATE, 500.00);
+INSERT INTO Club (ClubID, Type, ClubName, AnnualDues, PresidentID, DateFounded, AccountBalance)  
+VALUES (1, 'Professional', 'Movie Club', 50.00, '6268', CURRENT_DATE, 500.00);
+INSERT INTO Club (ClubID, Type, ClubName, AnnualDues, PresidentID, DateFounded, AccountBalance)  
+VALUES (2, 'JustForFun', 'Cooking Club', 50.00, '6268', CURRENT_DATE, 500.00);
+INSERT INTO Club (ClubID, Type, ClubName, AnnualDues, PresidentID, DateFounded, AccountBalance)  
+VALUES (2, 'Professional', 'Book Club', 50.00, '9999', CURRENT_DATE, 500.00);
+-- Next Create the ClubDuesPayment table
+--       with StudID and ClubId as foreign keys
+CREATE TABLE ClubDuesPayment (
+    DuesPaymentID SMALLINT PRIMARY KEY,
+    StudID CHAR(4) NOT NULL,
+    ClubID SMALLINT NOT NULL,
+    DuesAmount NUMBER(5,2) NOT NULL,
+    DatePaid DATE NOT NULL,
+    FOREIGN KEY (StudID) REFERENCES Student(StudID),
+    FOREIGN KEY (ClubID) REFERENCES Club(ClubID));
+
+-- Insert a valid ClubDuesPayment record and then try inserts that violate
+--   the Primary key constraint and each of the 2 foreign keys
+INSERT INTO ClubDuesPayment (DuesPaymentID, StudID, ClubID, DuesAmount, DatePaid) 
+VALUES (1, '6268', 1, 50.00, CURRENT_DATE);
+INSERT INTO ClubDuesPayment (DuesPaymentID, StudID, ClubID, DuesAmount, DatePaid) 
+VALUES (1, '6268', 1, 150.00, CURRENT_DATE);
+INSERT INTO ClubDuesPayment (DuesPaymentID, StudID, ClubID, DuesAmount, DatePaid) 
+VALUES (1, '9999', 1, 50.00, CURRENT_DATE);
+INSERT INTO ClubDuesPayment (DuesPaymentID, StudID, ClubID, DuesAmount, DatePaid) 
+VALUES (1, '6268', 7, 50.00, CURRENT_DATE);
+-- Now create the ClubExpenses table
+--   with the 2 needed Check constraints and ClubID as a foreign key
+CREATE TABLE ClubExpenses (
+    ExpenseID SMALLINT PRIMARY KEY,
+    ClubID SMALLINT NOT NULL,
+    ExpenseType VARCHAR(10) NOT NULL,
+    ExpenseDescription VARCHAR(30),
+    ExpenseAmount NUMBER(6,2) NOT NULL,
+    DatePaid DATE NOT NULL,
+    Payee VARCHAR(40) NOT NULL,
+    FOREIGN KEY (ClubID) REFERENCES Club(ClubID),
+    CONSTRAINT chk_EType CHECK (ExpenseType IN ('Dues', 'Food', 'Travel', 'Supplies', 'Misc')),
+    CONSTRAINT chk_EAmount CHECK (ExpenseAmount >= 0 AND ExpenseAmount <= 1000));
+
+-- Insert a valid ClubExpenses record and then try insert that violate
+--   the Primary Key constraint, each of the check constraints and the foreign key
+ INSERT INTO ClubExpenses (ExpenseID, ClubID, ExpenseType, ExpenseDescription, ExpenseAmount, DatePaid, Payee) 
+VALUES (1, 1, 'Food', 'Pizza Night', 100.00, CURRENT_DATE, 'Dominos Pizza');
+INSERT INTO ClubExpenses (ExpenseID, ClubID, ExpenseType, ExpenseDescription, ExpenseAmount, DatePaid, Payee) 
+VALUES (1, 1, 'Food', 'Pizza Night', 200.00, CURRENT_DATE, 'Dominos Pizza');
+INSERT INTO ClubExpenses (ExpenseID, ClubID, ExpenseType, ExpenseDescription, ExpenseAmount, DatePaid, Payee) 
+VALUES (1, 1, 'Soup', 'Pizza Night', 100.00, CURRENT_DATE, 'Dominos Pizza');
+INSERT INTO ClubExpenses (ExpenseID, ClubID, ExpenseType, ExpenseDescription, ExpenseAmount, DatePaid, Payee) 
+VALUES (1, 1, 'Food', 'Pizza Night', 1100.00, CURRENT_DATE, 'Dominos Pizza');
+INSERT INTO ClubExpenses (ExpenseID, ClubID, ExpenseType, ExpenseDescription, ExpenseAmount, DatePaid, Payee) 
+VALUES (1, 19, 'Food', 'Pizza Night', 100.00, CURRENT_DATE, 'Dominos Pizza');
