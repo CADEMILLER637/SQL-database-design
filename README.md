@@ -1,39 +1,58 @@
-# SQL-database-design
-Implemented the full schema in Oracle SQL. Each table was 
-created with:
-- Primary key constraints
-- Foreign key constraints referencing parent tables
-- CHECK constraints enforcing valid values
+SQL Database Design — Cade Miller
 
-### Tables implemented:
+Business Analytics · Northern Arizona University · Class of 2027
+
+End-to-end relational database project: from business requirements to Oracle SQL implementation. Covers the full design lifecycle that data engineers and BI developers use before any ETL pipeline or dashboard is built.
+
+---
+
+## The Problem
+
+A university student organization needed a database to track club membership, dues payments, and expenses across multiple club types. I gathered requirements, modeled the entities and relationships, and built the full schema in Oracle SQL with integrity constraints.
+
+---
+
+## What I Built
+
+### 1. Requirements & Conceptual Model
+Translated business requirements into an Entity-Relationship model identifying four core entities: Students, Clubs, Dues Payments, and Club Expenses.
+
+### 2. EER Diagram (Lucidchart)
+Designed a digital Enhanced Entity-Relationship diagram capturing:
+- Primary and foreign key relationships
+- Generalization/specialization hierarchies
+- Cardinality and participation constraints
+
+### 3. Oracle SQL Implementation
+
 | Table | Primary Key | Foreign Keys | CHECK Constraints |
-|---|---|---|---|
+|-------|-------------|-------------|-------------------|
 | Student | StudID | — | — |
 | Club | ClubID | PresidentID → Student | Type IN ('Honorary','Professional','Social') |
 | ClubDuesPayment | DuesPaymentID | StudID → Student, ClubID → Club | — |
-| ClubExpenses | ExpenseID | ClubID → Club | ExpenseType IN ('Dues','Food','Travel','Supplies','Misc'), ExpenseAmount 0–1000 |
+| ClubExpenses | ExpenseID | ClubID → Club | ExpenseType IN ('Dues','Food','Travel','Supplies','Misc'), Amount 0–1000 |
 
-### Constraint testing:
-Every constraint was stress-tested by writing intentional 
-violation INSERT statements, confirming the database correctly 
-rejects:
+### 4. Constraint Testing
+Every constraint stress-tested with intentional violation INSERT statements — confirming the database correctly rejects:
 - Duplicate primary keys
 - Foreign key references to non-existent records
 - Values failing CHECK constraints
-- NULL values in NOT NULL columns
+- NULLs in NOT NULL columns
+
+---
+
+## Why This Matters
+Before any BI dashboard or ETL pipeline works, the underlying data model has to be right. This project demonstrates the database design fundamentals that sit beneath every analytics system.
 
 ---
 
 ## Skills Demonstrated
-- Stakeholder requirements gathering and analysis
-- Entity-relationship modeling (EER notation)
-- Generalization-specialization hierarchies
-- Third normal form (3NF) database design
-- Oracle SQL DDL (CREATE TABLE with constraints)
-- Data integrity validation and constraint testing
-- Lucidchart for professional data modeling diagrams
-
----
+- Business requirements gathering
+- Entity-Relationship and EER modeling
+- Relational database design (3NF)
+- Oracle SQL DDL (CREATE TABLE, constraints)
+- Data integrity validation
+- Lucidchart for data modeling diagrams
 
 ## Tools
 Oracle SQL · Lucidchart · EER Modeling · DDL/DML
